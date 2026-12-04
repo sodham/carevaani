@@ -45,7 +45,7 @@
 <script type="module">
 import { LiveClient, LANG, esc, vitalsChips, flagList } from '/js/live.js';
 const $ = (id) => document.getElementById(id);
-let patients = [], current = null, client = null, lastHeard = null, lastSaid = null, gotResult = false;
+let patients = [], current = null, client = null, lastHeard = null, lastSaid = null, gotResult = false, lastResult = null;
 
 const SAMPLE_LINE = { P001: 'Sunitha reports Lakshmi garu\'s morning visit in Telugu', P002: 'Pooja reports Ramesh ji\'s evening visit in Hindi', P003: 'Kavitha reports Meenakshi amma\'s morning visit in Tamil' };
 
@@ -91,12 +91,26 @@ function onEvent(m) {
   else if (m.type === 'speaking') setMic(m.on ? 'speaking' : gotResult ? 'done' : (client?.note ? 'working' : 'listening'));
   else if (m.type === 'tool_call') { setMic('working', '<span class="thinking"><i></i><i></i><i></i></span> Saving visit · checking care plan · alerting nurse'); }
   else if (m.type === 'visit_result') renderResult(m.result);
-  else if (m.type === 'error') { setMic('idle', `<span style="color:var(--red)">${esc(m.message)}</span>`); stop(); }
-  else if (m.type === 'closed') { setMic('idle'); client = null; }
+  else if (m.type === 'error') { if (gotResult) finishQuietly(); else { setMic('idle', `<span style="color:var(--red)">${esc(m.message)}</span>`); stop(); } }
+  else if (m.type === 'closed') { if (gotResult) finishQuietly(); else { setMic('idle'); client = null; } }
+}
+
+// The visit is already saved; if the voice session drops while replying, show the full written reply instead of an error.
+function finishQuietly() {
+  const reply = lastResult?.attendant_reply;
+  const shown = lastSaid?.querySelector('.t')?.textContent || '';
+  if (reply && shown.length < reply.length * 0.6) { if (lastSaid) lastSaid.querySelector('.t').textContent = reply; else bubble('ai', reply); }
+  const c = client; client = null;
+  if (c) {   // drop the socket but let any reply audio already queued finish playing
+    c.closed = true; try { c.ws?.close(); } catch {} c.cleanup();
+    const left = c.playCtx ? Math.max(0, c.nextTime - c.playCtx.currentTime) : 0;
+    setTimeout(() => c.playCtx?.close().catch(() => {}), left * 1000 + 500);
+  }
+  if (!c?.speaking) setMic('done', 'Done. Tap the mic to report another visit.');
 }
 
 function renderResult(r) {
-  gotResult = true;
+  gotResult = true; lastResult = r;
   const rec = r.visit.record, fam = r.family_message;
   const meds = (rec.medications || []).map((m) => `<span class="${esc(m.status)}">${m.status === 'given' ? '✓' : '✗'} ${esc(m.name)} (${esc(m.status)})</span>`).join('');
   $('result').innerHTML = `<div class="card result">

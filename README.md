@@ -15,7 +15,7 @@ about a red flag is held until the nurse approves it.
 | | |
 |---|---|
 | **Live demo** | _see the submission (Cloud Run URL)_ · demo wall at `/demo` |
-| **Demo video** | _see the submission_ |
+| **Demo video** | [CareVaani demo (2 min, Google Drive)](https://drive.google.com/file/d/1__9Z4nVaC_TdYNq_2KPbyGhHtBwfA0xV/view?usp=sharing) |
 | **Data** | 100% synthetic patients, families and staff |
 
 ## What you can try
