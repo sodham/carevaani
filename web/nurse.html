@@ -136,7 +136,23 @@ $('nMic').onclick = async () => {
   try { await live.connect(); await live.startMic(); $('nMic').className = 'mini-mic live'; }
   catch (e) { $('answer').textContent = e.message; live = null; }
 };
-window.carevaaniAsk = (text) => { if (live) live.sendText(text); };  // used by the demo-video driver
+window.carevaaniAsk = (text) => { if (live) live.sendText(text); };
+// Demo / no-mic helper: ask the voice agent with a pre-recorded question (PCM16 16 kHz).
+window.carevaaniNurseSample = async (pcmUrl, mp3Url) => {
+  if (live) { live.close(); live = null; }
+  let heard = '', said = '', tools = [];
+  const draw = () => { $('answer').innerHTML = `${heard ? `<div class="q">You: ${esc(heard)}</div>` : ''}<div>${esc(said)}</div>${tools.length ? `<div style="margin-top:6px">${tools.map((t) => `<span class="toolchip">${esc(t)}()</span>`).join('')}</div>` : ''}`; };
+  live = new LiveClient({ mode: 'nurse', note: true, on: (m) => {
+    if (m.type === 'heard') { heard += m.text; draw(); }
+    if (m.type === 'said') { said += m.text; draw(); }
+    if (m.type === 'tool_call') { tools.push(m.name); draw(); if (m.name === 'resolve_alert') setTimeout(refresh, 300); }
+    if (m.type === 'speaking') $('nMic').className = 'mini-mic ' + (m.on ? 'speaking' : 'live');
+    if (m.type === 'closed') { live = null; $('nMic').className = 'mini-mic'; }
+  } });
+  await live.connect(); $('nMic').className = 'mini-mic live';
+  $('answer').innerHTML = '<div class="small muted">Listening…</div>';
+  await live.streamSample(pcmUrl, mp3Url);
+};
 
 refresh(); setInterval(refresh, 2500);
 </script>

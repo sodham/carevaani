@@ -45,7 +45,7 @@
 <script type="module">
 import { LiveClient, LANG, esc, vitalsChips, flagList } from '/js/live.js';
 const $ = (id) => document.getElementById(id);
-let patients = [], current = null, client = null, lastHeard = null, lastSaid = null;
+let patients = [], current = null, client = null, lastHeard = null, lastSaid = null, gotResult = false;
 
 const SAMPLE_LINE = { P001: 'Sunitha reports Lakshmi garu\'s morning visit in Telugu', P002: 'Pooja reports Ramesh ji\'s evening visit in Hindi', P003: 'Kavitha reports Meenakshi amma\'s morning visit in Tamil' };
 
@@ -80,7 +80,7 @@ function setMic(state, sub) {
   const m = $('mic');
   m.classList.toggle('live', state === 'listening');
   m.classList.toggle('speaking', state === 'speaking');
-  $('micLabel').textContent = { idle: 'Tap and speak', connecting: 'Connecting…', listening: 'Listening… tap to finish', speaking: 'CareVaani is speaking', working: 'Checking the care plan…' }[state];
+  $('micLabel').textContent = { idle: 'Tap and speak', connecting: 'Connecting…', listening: 'Listening… tap to finish', speaking: 'CareVaani is speaking', working: 'Checking the care plan…', done: 'Report saved ✓' }[state];
   if (sub !== undefined) $('micSub').innerHTML = sub;
 }
 
@@ -88,7 +88,7 @@ function onEvent(m) {
   if (m.type === 'heard') bubble('me', m.text);
   else if (m.type === 'said') bubble('ai', m.text);
   else if (m.type === 'mic_level') $('ring').style.transform = `scale(${1 + Math.min(m.level * 1.8, .35)})`;
-  else if (m.type === 'speaking') setMic(m.on ? 'speaking' : (client?.note ? 'working' : 'listening'));
+  else if (m.type === 'speaking') setMic(m.on ? 'speaking' : gotResult ? 'done' : (client?.note ? 'working' : 'listening'));
   else if (m.type === 'tool_call') { setMic('working', '<span class="thinking"><i></i><i></i><i></i></span> Saving visit · checking care plan · alerting nurse'); }
   else if (m.type === 'visit_result') renderResult(m.result);
   else if (m.type === 'error') { setMic('idle', `<span style="color:var(--red)">${esc(m.message)}</span>`); stop(); }
@@ -96,6 +96,7 @@ function onEvent(m) {
 }
 
 function renderResult(r) {
+  gotResult = true;
   const rec = r.visit.record, fam = r.family_message;
   const meds = (rec.medications || []).map((m) => `<span class="${esc(m.status)}">${m.status === 'given' ? '✓' : '✗'} ${esc(m.name)} (${esc(m.status)})</span>`).join('');
   $('result').innerHTML = `<div class="card result">
@@ -111,11 +112,11 @@ function renderResult(r) {
     <div class="small muted" style="margin-top:8px">${esc(r.model)} · ${r.seconds}s · rules + Gemini care-plan agent</div>
   </div>`;
   $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setMic(client ? (client.note ? 'working' : 'listening') : 'idle', 'Done. Tap to report another visit.');
+  setMic('done', 'Done. Tap the mic to report another visit.');
 }
 
 async function start(note) {
-  $('convo').innerHTML = ''; $('result').innerHTML = ''; lastHeard = lastSaid = null;
+  $('convo').innerHTML = ''; $('result').innerHTML = ''; lastHeard = lastSaid = null; gotResult = false;
   setMic('connecting', '');
   client = new LiveClient({ mode: 'attendant', patientId: current.id, note, on: onEvent });
   try {
@@ -126,7 +127,7 @@ async function start(note) {
 }
 function stop() { client?.close(); client = null; setMic('idle'); }
 
-$('mic').onclick = () => (client ? stop() : start(false));
+$('mic').onclick = () => (client && !gotResult ? stop() : (stop(), start(false)));
 $('sample').onclick = () => { if (client) stop(); start(true); };
 $('typedBtn').onclick = async () => {
   const text = $('typed').value.trim(); if (!text) return;

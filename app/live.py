@@ -126,11 +126,25 @@ class Recorder:
     def event(self, e: dict):
         if self.on:
             self.events.append({"t": round(time.time() - self.t0, 3), "kind": "event", "data": e})
+            self.flush()
+
+    def flush(self):
+        """Write the timeline so far (so a recording survives even if the socket never closes cleanly)."""
+        if not self.on:
+            return
+        try:
+            self.fin.flush(); self.fout.flush()
+            (self.dir / "timeline.json").write_text(json.dumps({"t0": self.t0, "events": self.events}, ensure_ascii=False), encoding="utf-8")
+        except Exception:  # recording is best-effort and must never break a voice session
+            log.warning("recorder flush failed", exc_info=True)
 
     def close(self):
         if self.on:
-            self.fin.close(); self.fout.close()
-            (self.dir / "timeline.json").write_text(json.dumps({"t0": self.t0, "events": self.events}, ensure_ascii=False))
+            self.flush()
+            try:
+                self.fin.close(); self.fout.close()
+            except Exception:
+                pass
 
 
 async def live_session(ws: WebSocket, mode: str, patient_id: str | None, note: bool):
