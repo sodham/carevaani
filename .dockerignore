@@ -1,0 +1,6 @@
+.venv
+.env
+recordings
+server.log
+__pycache__
+*.pcm.tmp

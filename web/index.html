@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareVaani · Attendant</title>
+<meta name="theme-color" content="#0f6b63">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div>CareVaani<small>Speak your visit report</small></div></div>
+    <a class="small" href="/nurse" style="color:var(--teal-2);font-weight:600">Nurse console →</a>
+  </header>
+
+  <div class="patients" id="patients"></div>
+  <div class="who" id="who"></div>
+
+  <div class="mic-wrap">
+    <button class="mic" id="mic" aria-label="Talk to CareVaani"><span class="ring" id="ring"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <div class="mic-label" id="micLabel">Tap and speak</div>
+    <div class="mic-sub" id="micSub">Telugu · Hindi · Tamil · English, the way you talk</div>
+    <button class="sample" id="sample">▶ Play a sample voice note (simulated attendant)</button>
+  </div>
+
+  <div class="convo" id="convo"></div>
+  <div id="result"></div>
+
+  <details class="typebox">
+    <summary>No mic? Type the report instead</summary>
+    <textarea id="typed" placeholder="e.g. BP 150/90, sugar 210 fasting. Gave Metformin. She did not eat lunch, says knee pain 6/10."></textarea>
+    <button class="btn" id="typedBtn">Send report</button>
+  </details>
+  <div class="synthetic">Prototype · all patients and families are synthetic · nurse confirms every clinical action</div>
+</div>
+
+<script type="module">
+import { LiveClient, LANG, esc, vitalsChips, flagList } from '/js/live.js';
+const $ = (id) => document.getElementById(id);
+let patients = [], current = null, client = null, lastHeard = null, lastSaid = null;
+
+const SAMPLE_LINE = { P001: 'Sunitha reports Lakshmi garu\'s morning visit in Telugu', P002: 'Pooja reports Ramesh ji\'s evening visit in Hindi', P003: 'Kavitha reports Meenakshi amma\'s morning visit in Tamil' };
+
+async function init() {
+  patients = (await (await fetch('/api/patients')).json()).patients;
+  const want = new URLSearchParams(location.search).get('p');
+  select(patients.find((p) => p.id === want) || patients[0]);
+}
+function select(p) {
+  if (client) stop();
+  current = p;
+  $('patients').innerHTML = patients.map((x) => `<button class="pcard ${x.id === p.id ? 'on' : ''}" data-id="${x.id}"><b>${esc(x.name)}</b><span>${x.age} · ${esc(x.city)}</span></button>`).join('');
+  document.querySelectorAll('.pcard').forEach((b) => b.onclick = () => select(patients.find((x) => x.id === b.dataset.id)));
+  $('who').innerHTML = `Attendant <b>${esc(p.attendant.name)}</b> · speaks ${LANG[p.attendant.language]} · ${esc(p.conditions.slice(0, 2).join(', '))}`;
+  $('convo').innerHTML = ''; $('result').innerHTML = '';
+  $('sample').title = SAMPLE_LINE[p.id] || '';
+}
+
+function bubble(kind, text) {
+  const last = kind === 'me' ? lastHeard : lastSaid;
+  if (last && last.isConnected && $('convo').lastElementChild === last) { last.querySelector('.t').textContent += text; return; }
+  const d = document.createElement('div');
+  d.className = `bubble ${kind}`;
+  d.innerHTML = `<span class="who-l">${kind === 'me' ? esc(current.attendant.name) : 'CareVaani'}</span><span class="t"></span>`;
+  d.querySelector('.t').textContent = text;
+  $('convo').appendChild(d);
+  if (kind === 'me') lastHeard = d; else lastSaid = d;
+  d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function setMic(state, sub) {
+  const m = $('mic');
+  m.classList.toggle('live', state === 'listening');
+  m.classList.toggle('speaking', state === 'speaking');
+  $('micLabel').textContent = { idle: 'Tap and speak', connecting: 'Connecting…', listening: 'Listening… tap to finish', speaking: 'CareVaani is speaking', working: 'Checking the care plan…' }[state];
+  if (sub !== undefined) $('micSub').innerHTML = sub;
+}
+
+function onEvent(m) {
+  if (m.type === 'heard') bubble('me', m.text);
+  else if (m.type === 'said') bubble('ai', m.text);
+  else if (m.type === 'mic_level') $('ring').style.transform = `scale(${1 + Math.min(m.level * 1.8, .35)})`;
+  else if (m.type === 'speaking') setMic(m.on ? 'speaking' : (client?.note ? 'working' : 'listening'));
+  else if (m.type === 'tool_call') { setMic('working', '<span class="thinking"><i></i><i></i><i></i></span> Saving visit · checking care plan · alerting nurse'); }
+  else if (m.type === 'visit_result') renderResult(m.result);
+  else if (m.type === 'error') { setMic('idle', `<span style="color:var(--red)">${esc(m.message)}</span>`); stop(); }
+  else if (m.type === 'closed') { setMic('idle'); client = null; }
+}
+
+function renderResult(r) {
+  const rec = r.visit.record, fam = r.family_message;
+  const meds = (rec.medications || []).map((m) => `<span class="${esc(m.status)}">${m.status === 'given' ? '✓' : '✗'} ${esc(m.name)} (${esc(m.status)})</span>`).join('');
+  $('result').innerHTML = `<div class="card result">
+    <h3>Visit saved <span class="badge ${r.status}">${r.status}</span></h3>
+    <div>${vitalsChips(rec.vitals)}</div>
+    ${meds ? `<div class="kv meds"><b>Medicines</b>${meds}</div>` : ''}
+    ${rec.meals_and_fluids ? `<div class="kv"><b>Food</b>${esc(rec.meals_and_fluids)}</div>` : ''}
+    ${(rec.incidents || []).length ? `<div class="kv"><b>Incidents</b>${esc(rec.incidents.join('; '))}</div>` : ''}
+    ${flagList(r.flags)}
+    ${r.alert ? `<div class="notice alert">🔔 <div><b>${esc(current.nurse)} alerted</b> · ${r.flags.filter((f) => f.severity === 'red').length} red flag(s). The nurse will call you.</div></div>` : ''}
+    ${fam.state === 'held_for_nurse' ? `<div class="notice held">⏸ Family update to ${esc(fam.to)} is waiting for nurse approval.</div>`
+      : `<div class="notice ok">✓ Update sent to ${esc(fam.to)} on ${esc(fam.channel)} in ${LANG[fam.language] || fam.language}.</div>`}
+    <div class="small muted" style="margin-top:8px">${esc(r.model)} · ${r.seconds}s · rules + Gemini care-plan agent</div>
+  </div>`;
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setMic(client ? (client.note ? 'working' : 'listening') : 'idle', 'Done. Tap to report another visit.');
+}
+
+async function start(note) {
+  $('convo').innerHTML = ''; $('result').innerHTML = ''; lastHeard = lastSaid = null;
+  setMic('connecting', '');
+  client = new LiveClient({ mode: 'attendant', patientId: current.id, note, on: onEvent });
+  try {
+    await client.connect();
+    if (note) { setMic('listening', SAMPLE_LINE[current.id]); await client.streamSample(`/samples/${current.id}.pcm`, `/samples/${current.id}.mp3`); setMic('working', 'Voice note sent'); }
+    else { await client.startMic(); setMic('listening', `Speak in ${LANG[current.attendant.language]} or any language`); }
+  } catch (e) { setMic('idle', `<span style="color:var(--red)">${esc(e.message)}</span>`); stop(); }
+}
+function stop() { client?.close(); client = null; setMic('idle'); }
+
+$('mic').onclick = () => (client ? stop() : start(false));
+$('sample').onclick = () => { if (client) stop(); start(true); };
+$('typedBtn').onclick = async () => {
+  const text = $('typed').value.trim(); if (!text) return;
+  $('typedBtn').disabled = true; setMic('working', '<span class="thinking"><i></i><i></i><i></i></span> Understanding report…');
+  try {
+    const r = await (await fetch('/api/visit/text', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patient_id: current.id, text }) })).json();
+    if (r.detail) throw new Error(r.detail);
+    renderResult(r); bubble('ai', r.attendant_reply + (r.follow_up_question ? ' ' + r.follow_up_question : ''));
+  } catch (e) { setMic('idle', `<span style="color:var(--red)">${esc(e.message)}</span>`); }
+  $('typedBtn').disabled = false; setMic('idle');
+};
+init();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>

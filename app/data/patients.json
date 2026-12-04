@@ -1,0 +1,77 @@
+{
+  "_note": "All patients, families and staff below are SYNTHETIC demo data. No real person or organisation is represented.",
+  "patients": [
+    {
+      "id": "P001",
+      "name": "Lakshmi Devi",
+      "age": 78,
+      "city": "Hyderabad",
+      "attendant": {"name": "Sunitha", "language": "te"},
+      "family": {"name": "Ravi (son, Bengaluru)", "language": "en", "channel": "WhatsApp"},
+      "nurse": "Nurse Anjali",
+      "conditions": ["Type 2 diabetes", "Hypertension", "Osteoarthritis (knees)", "High fall risk"],
+      "allergies": ["Sulfa drugs"],
+      "medications": [
+        {"name": "Metformin 500 mg", "times": ["08:00", "20:00"], "with_food": true},
+        {"name": "Amlodipine 5 mg", "times": ["08:00"], "with_food": false},
+        {"name": "Calcium + Vit D3", "times": ["14:00"], "with_food": true}
+      ],
+      "diet": "Diabetic diet, no added sugar, small frequent meals, 6-8 glasses of water",
+      "mobility": "Walks with walker, needs one-person assist on stairs",
+      "thresholds": {
+        "bp_systolic_high": 160, "bp_diastolic_high": 100, "bp_systolic_low": 90,
+        "sugar_high": 250, "sugar_low": 70,
+        "temp_high_f": 100.4, "spo2_low": 92, "pulse_high": 110, "pulse_low": 50
+      },
+      "care_goals": ["Record BP and fasting sugar every morning", "Assisted walk 10 minutes twice a day", "Watch for dizziness and falls"]
+    },
+    {
+      "id": "P002",
+      "name": "Ramesh Sharma",
+      "age": 82,
+      "city": "Lucknow",
+      "attendant": {"name": "Pooja", "language": "hi"},
+      "family": {"name": "Neha (daughter, Pune)", "language": "hi", "channel": "WhatsApp"},
+      "nurse": "Nurse Anjali",
+      "conditions": ["Post-stroke (left-side weakness)", "Atrial fibrillation", "Dysphagia (swallowing difficulty)"],
+      "allergies": [],
+      "medications": [
+        {"name": "Apixaban 2.5 mg (blood thinner)", "times": ["09:00", "21:00"], "with_food": false},
+        {"name": "Atorvastatin 20 mg", "times": ["21:00"], "with_food": false},
+        {"name": "Pantoprazole 40 mg", "times": ["08:00"], "with_food": false}
+      ],
+      "diet": "Soft / minced diet, thickened liquids, sit upright 30 minutes after meals",
+      "mobility": "Wheelchair; physiotherapy exercises 2x daily",
+      "thresholds": {
+        "bp_systolic_high": 170, "bp_diastolic_high": 100, "bp_systolic_low": 95,
+        "sugar_high": 300, "sugar_low": 70,
+        "temp_high_f": 100.4, "spo2_low": 92, "pulse_high": 110, "pulse_low": 50
+      },
+      "care_goals": ["Never miss blood thinner", "Watch for bleeding, black stools, coughing while eating", "Physio exercises twice daily"]
+    },
+    {
+      "id": "P003",
+      "name": "Meenakshi Iyer",
+      "age": 71,
+      "city": "Chennai",
+      "attendant": {"name": "Kavitha", "language": "ta"},
+      "family": {"name": "Arjun (grandson, USA)", "language": "en", "channel": "WhatsApp"},
+      "nurse": "Nurse Faisal",
+      "conditions": ["COPD", "Mild cognitive impairment", "Hypothyroidism"],
+      "allergies": ["Penicillin"],
+      "medications": [
+        {"name": "Tiotropium inhaler", "times": ["08:00"], "with_food": false},
+        {"name": "Salbutamol inhaler (as needed)", "times": [], "with_food": false},
+        {"name": "Levothyroxine 50 mcg", "times": ["06:30"], "with_food": false}
+      ],
+      "diet": "Normal diet, high protein, small meals",
+      "mobility": "Independent indoors, short of breath on exertion",
+      "thresholds": {
+        "bp_systolic_high": 160, "bp_diastolic_high": 100, "bp_systolic_low": 90,
+        "sugar_high": 250, "sugar_low": 70,
+        "temp_high_f": 100.4, "spo2_low": 90, "pulse_high": 110, "pulse_low": 50
+      },
+      "care_goals": ["Check SpO2 morning and evening", "Watch for confusion, fever, breathlessness at rest", "Inhaler technique every morning"]
+    }
+  ]
+}

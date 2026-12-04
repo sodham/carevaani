@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareVaani · Family updates</title>
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="chat">
+  <header><div class="av">CV</div><div><b>CareVaani · Home Care</b><small id="sub">Daily care updates</small></div></header>
+  <div class="fam-tabs" id="tabs"></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="synthetic" style="background:#ece5dd">Simulated WhatsApp-style view · synthetic family members</div>
+</div>
+<script type="module">
+import { LANG, esc, clock } from '/js/live.js';
+const $ = (id) => document.getElementById(id);
+let pid = new URLSearchParams(location.search).get('p') || null, sig = '';
+async function refresh() {
+  const S = await (await fetch('/api/state')).json();
+  const ids = Object.keys(S.patients);
+  if (!pid) pid = ids[0];
+  $('tabs').innerHTML = ids.map((id) => `<button class="${id === pid ? 'on' : ''}" data-id="${id}">${esc(S.patients[id].family.name.split(' (')[0])} · ${esc(S.patients[id].name.split(' ')[0])}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { pid = b.dataset.id; sig = ''; refresh(); });
+  const p = S.patients[pid];
+  $('sub').textContent = `To ${p.family.name} · about ${p.name} · ${LANG[p.family.language]}`;
+  const msgs = S.family_messages.filter((m) => m.patient_id === pid && m.state === 'sent');
+  const html = msgs.length ? msgs.map((m) => `<div class="msg">${esc(m.text)}${m.language !== 'en' ? `<div class="en">${esc(m.text_english)}</div>` : ''}<time>${clock(m.sent_at || m.time)} ✓✓</time></div>`).join('')
+    : `<div class="empty">No updates yet today. Updates arrive after each visit; anything urgent is reviewed by the nurse first.</div>`;
+  if (html !== sig) { $('msgs').innerHTML = html; sig = html; $('msgs').lastElementChild?.scrollIntoView({ behavior: 'smooth' }); }
+}
+refresh(); setInterval(refresh, 2500);
+</script>
+</body>
+</html>
