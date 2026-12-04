@@ -3,158 +3,214 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CareVaani · Attendant</title>
+<title>CareVaani · Voice-first visit agent for home-care attendants</title>
+<meta name="description" content="CareVaani: attendants speak a 60-second visit report in Telugu, Hindi, Tamil or English; Gemini Live and Google ADK agents turn it into a structured record, a safety-checked nurse alert and a family update.">
 <meta name="theme-color" content="#0f6b63">
-<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0f6b63;--teal-2:#0b524c;--teal-soft:#e6f2f0;--saffron:#f2a93b;--red:#d63a2f;--ink:#16221f;--muted:#5d6b68;--line:#dfe7e5;--bg:#f6f8f7}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  /* nav */
+  nav{position:sticky;top:0;z-index:5;background:rgba(246,248,247,.86);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+  nav.scrolled{border-color:var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--teal-2);text-decoration:none}
+  .logo{width:34px;height:34px;border-radius:10px;background:var(--teal);display:grid;place-items:center;color:#fff}
+  .logo svg{width:20px;height:20px}
+  .navlinks{display:flex;gap:22px;align-items:center;font-size:15px;font-weight:600}
+  .navlinks a{text-decoration:none;color:var(--muted)} .navlinks a:hover{color:var(--teal-2)}
+  .navlinks a.btn,.navlinks a.btn:hover{color:#fff}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,107,99,.25)}
+  .btn.ghost{background:transparent;color:var(--teal-2)}
+  .btn.sm{padding:8px 14px;font-size:14px;border-radius:10px}
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-top:56px;padding-bottom:40px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.02em;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--teal-2)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#9aa7a4}
+  .dot.on{background:#1aa36f;box-shadow:0 0 0 4px rgba(26,163,111,.18)}
+  h1{font-size:56px;line-height:1.05;letter-spacing:-1.5px;margin:18px 0 14px;font-weight:800}
+  h1 em{font-style:normal;color:var(--teal)}
+  .lead{font-size:19px;color:#3c4a47;max-width:600px;margin:0 0 26px}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .langs{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .lang{font-size:14px;padding:5px 12px;border-radius:999px;background:var(--teal-soft);color:var(--teal-2);font-weight:600}
+  .phone{width:320px;margin:0 auto;border-radius:36px;border:10px solid var(--ink);background:#fff;overflow:hidden;box-shadow:0 30px 60px rgba(16,40,36,.22);position:relative}
+  .phone img{display:block;width:100%;height:620px;object-fit:cover;object-position:top}
+  .phone .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:20px;background:var(--ink);border-radius:0 0 14px 14px}
+  .float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 12px 28px rgba(16,40,36,.12)}
+  .heroimg{position:relative}
+  .f1{left:-30px;top:330px}.f2{right:-6px;bottom:90px}
+  .f1 b{color:var(--red)} .f2 b{color:var(--teal)}
+  /* sections */
+  section{padding:56px 0;scroll-margin-top:64px}
+  .kicker{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+  h2{font-size:36px;letter-spacing:-.6px;margin:8px 0 10px;line-height:1.15}
+  .sub{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 28px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 26px rgba(16,40,36,.05)}
+  .step{display:flex;flex-direction:column}
+  .step .num{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:grid;place-items:center;margin-bottom:12px}
+  .step h3{margin:0 0 6px;font-size:20px}
+  .step p{margin:0 0 14px;color:#3c4a47;font-size:15px;flex:1}
+  .step .shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);height:210px;margin-bottom:16px;background:#f0f4f3}
+  .step .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .wall{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;background:var(--teal-soft);border:1px solid #cfe3df;border-radius:18px;padding:18px 22px}
+  .wall p{margin:0;color:var(--teal-2);font-weight:600}
+  /* flow */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+  .node{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px}
+  .node b{display:block;font-size:16px;margin-bottom:4px}
+  .node span{font-size:14px;color:#3c4a47}
+  .node.g{border-color:var(--teal);background:var(--teal-soft)} .node.r{border-color:var(--red);background:#fdeceb} .node.s{border-color:var(--saffron);background:#fdf3e2}
+  .arrow{display:grid;place-items:center;color:var(--teal);font-weight:800;font-size:24px}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--teal-soft);color:var(--teal-2);padding:1px 6px;border-radius:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .chip{font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+  /* video */
+  .video{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+  .vthumb{position:relative;display:block;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px rgba(16,40,36,.14);aspect-ratio:16/9;background:linear-gradient(135deg,#0b524c,#13857a);color:#fff;text-decoration:none}
+  .vthumb .play{position:absolute;inset:0;display:grid;place-items:center}
+  .vthumb .play i{width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .vthumb .play i::after{content:"";border-left:24px solid var(--teal);border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:6px}
+  .vthumb .cap{position:absolute;left:22px;bottom:18px;right:22px}
+  .vthumb .cap b{display:block;font-size:26px} .vthumb .cap span{opacity:.85;font-size:14px}
+  ul.ticks{list-style:none;padding:0;margin:0}
+  ul.ticks li{padding-left:30px;position:relative;margin:10px 0;color:#3c4a47}
+  ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:12px;display:grid;place-items:center}
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
+  .foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+  .foot a{color:var(--teal-2);font-weight:600;text-decoration:none;margin-left:16px}
+  #resetMsg{font-size:13px;color:var(--teal-2);margin-left:10px}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;padding-top:32px} h1{font-size:40px}
+    .grid3,.video{grid-template-columns:1fr} .flow{grid-template-columns:1fr} .arrow{transform:rotate(90deg)}
+    .navlinks a:not(.btn){display:none} .f1,.f2{display:none}
+  }
+</style>
 </head>
 <body>
-<div class="phone">
-  <header>
-    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
-      <div>CareVaani<small>Speak your visit report</small></div></div>
-    <a class="small" href="/nurse" style="color:var(--teal-2);font-weight:600">Nurse console →</a>
-  </header>
-
-  <div class="patients" id="patients"></div>
-  <div class="who" id="who"></div>
-
-  <div class="mic-wrap">
-    <button class="mic" id="mic" aria-label="Talk to CareVaani"><span class="ring" id="ring"></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-    </button>
-    <div class="mic-label" id="micLabel">Tap and speak</div>
-    <div class="mic-sub" id="micSub">Telugu · Hindi · Tamil · English, the way you talk</div>
-    <button class="sample" id="sample">▶ Play a sample voice note (simulated attendant)</button>
+<nav id="nav"><div class="wrap nav">
+  <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>CareVaani</a>
+  <div class="navlinks">
+    <a href="#try">Try it</a><a href="#how">How it works</a><a href="#video">Video</a>
+    <a href="https://github.com/sodham/carevaani" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn sm" href="/demo">Live demo</a>
   </div>
+</div></nav>
 
-  <div class="convo" id="convo"></div>
-  <div id="result"></div>
+<header class="wrap hero">
+  <div>
+    <span class="pill"><span class="dot" id="dot"></span><span id="status">Checking live status…</span></span>
+    <h1>Attendants speak.<br>Nurses act.<br><em>Families know.</em></h1>
+    <p class="lead">CareVaani is a voice-first visit agent for India's home-care attendants. A 60-second spoken report becomes a structured visit record, a safety-checked nurse alert and a calm family update, in each person's own language.</p>
+    <div class="ctas">
+      <a class="btn" href="/demo">▶ Try the 60-second demo</a>
+      <a class="btn ghost" href="/attendant">Open attendant app</a>
+    </div>
+    <div class="langs"><span class="lang">తెలుగు Telugu</span><span class="lang">हिन्दी Hindi</span><span class="lang">தமிழ் Tamil</span><span class="lang">English</span><span class="lang">mixed speech</span></div>
+  </div>
+  <div class="heroimg">
+    <div class="phone"><span class="notch"></span><img src="/img/shot-attendant.jpg" alt="Attendant app: Telugu voice report, spoken reply in Telugu and a red visit result"></div>
+    <div class="float f1">🔔 <b>RED</b> · BP 172/98 + dizziness<br><span style="font-weight:500;color:#5d6b68">Nurse alerted in seconds</span></div>
+    <div class="float f2">⏸ Family update <b>held</b><br><span style="font-weight:500;color:#5d6b68">until the nurse approves</span></div>
+  </div>
+</header>
 
-  <details class="typebox">
-    <summary>No mic? Type the report instead</summary>
-    <textarea id="typed" placeholder="e.g. BP 150/90, sugar 210 fasting. Gave Metformin. She did not eat lunch, says knee pain 6/10."></textarea>
-    <button class="btn" id="typedBtn">Send report</button>
-  </details>
-  <div class="synthetic">Prototype · all patients and families are synthetic · nurse confirms every clinical action</div>
-</div>
+<section id="try"><div class="wrap">
+  <div class="kicker">Try it in 60 seconds</div>
+  <h2>Three screens, one spoken report</h2>
+  <p class="sub">No microphone needed: every screen has a pre-recorded voice note from a simulated attendant. With a mic, tap and speak in your own language. All patients and families are synthetic.</p>
+  <div class="grid3">
+    <div class="card step">
+      <div class="num">1</div><h3>Attendant app</h3>
+      <div class="shot"><img src="/img/shot-attendant.jpg" alt="Attendant app"></div>
+      <p>Pick a patient and press <b>▶ Play a sample voice note</b>. Gemini Live listens, saves the visit and replies out loud in Telugu, Hindi or Tamil.</p>
+      <a class="btn sm" href="/attendant">Open attendant app →</a>
+    </div>
+    <div class="card step">
+      <div class="num">2</div><h3>Nurse console</h3>
+      <div class="shot"><img src="/img/shot-nurse.jpg" alt="Nurse console"></div>
+      <p>The red alert appears in seconds with an English summary. Ask <i>"Which patients need my attention right now?"</i> by voice or text, then <b>Approve &amp; send</b>.</p>
+      <a class="btn sm" href="/nurse">Open nurse console →</a>
+    </div>
+    <div class="card step">
+      <div class="num">3</div><h3>Family view</h3>
+      <div class="shot"><img src="/img/shot-family.jpg" alt="Family view"></div>
+      <p>The son or daughter gets a calm update in their own language, only after the nurse has approved anything clinical.</p>
+      <a class="btn sm" href="/family">Open family view →</a>
+    </div>
+  </div>
+  <div class="wall">
+    <p>Prefer to watch all three at once? The demo wall shows attendant, nurse and family side by side.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn sm" href="/demo">Open demo wall</a><button class="btn sm ghost" id="reset" title="Clear visits from other visitors and restore the sample data">Reset demo data</button><span id="resetMsg"></span></div>
+  </div>
+</div></section>
 
-<script type="module">
-import { LiveClient, LANG, esc, vitalsChips, flagList } from '/js/live.js';
-const $ = (id) => document.getElementById(id);
-let patients = [], current = null, client = null, lastHeard = null, lastSaid = null, gotResult = false, lastResult = null;
+<section id="how" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="kicker">How it works</div>
+  <h2>Voice in any language → safe, structured action</h2>
+  <p class="sub">Gemini handles the conversation; plain-code safety rules make the red-flag call; the nurse approves every clinical step.</p>
+  <div class="flow">
+    <div class="node"><b>Attendant speaks</b><span>Telugu, Hindi, Tamil, English, streamed from the phone as 16 kHz audio</span></div>
+    <div class="arrow">→</div>
+    <div class="node g"><b>Gemini Live API</b><span><code>gemini-4-live</code> native audio, real-time and interruptible; calls <code>submit_visit_report()</code></span></div>
+    <div class="arrow">→</div>
+    <div class="node r"><b>Safety rules + ADK agent</b><span>Per-patient limits in code; ADK care-plan agent on Gemini 3.5 Flash adds context, never removes a flag</span></div>
+    <div class="arrow">→</div>
+    <div class="node s"><b>Nurse &amp; family</b><span>Red / amber alert, spoken reply to the attendant, family update held until approval</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip">Gemini Live API · function calling · transcription</span>
+    <span class="chip">Google ADK · typed outputs · nurse agent with tools</span>
+    <span class="chip">Gemini 3.5 Flash → Flash-Lite fallback</span>
+    <a class="chip" href="/.well-known/agent-card.json" target="_blank" rel="noopener" style="text-decoration:none">A2A agent card for Gemini Enterprise ↗</a>
+    <span class="chip">Cloud Run · Vertex AI Agent Engine ready</span>
+  </div>
+</div></section>
 
-const SAMPLE_LINE = { P001: 'Sunitha reports Lakshmi garu\'s morning visit in Telugu', P002: 'Pooja reports Ramesh ji\'s evening visit in Hindi', P003: 'Kavitha reports Meenakshi amma\'s morning visit in Tamil' };
+<section id="video"><div class="wrap video">
+  <a class="vthumb" href="https://drive.google.com/file/d/1__9Z4nVaC_TdYNq_2KPbyGhHtBwfA0xV/view?usp=sharing" target="_blank" rel="noopener">
+    <span class="play"><i></i></span>
+    <span class="cap"><b>CareVaani in 2 minutes</b><span>Telugu voice report → red alert → nurse asks by voice → family update</span></span>
+  </a>
+  <div>
+    <div class="kicker">Built responsibly</div>
+    <h2>The model helps the nurse. It never replaces her.</h2>
+    <ul class="ticks">
+      <li>Red flags come from each patient's care plan, in plain code the model can't override</li>
+      <li>No diagnosis and no dose changes: every clinical action is a suggestion for the nurse</li>
+      <li>Family updates about red visits wait for nurse approval</li>
+      <li>Original-language transcript kept next to the English summary for audit</li>
+      <li>Prototype runs on synthetic patients only</li>
+    </ul>
+    <div class="ctas" style="margin-top:20px"><a class="btn ghost" href="https://github.com/sodham/carevaani" target="_blank" rel="noopener">View the code on GitHub</a></div>
+  </div>
+</div></section>
 
-async function init() {
-  patients = (await (await fetch('/api/patients')).json()).patients;
-  const want = new URLSearchParams(location.search).get('p');
-  select(patients.find((p) => p.id === want) || patients[0]);
-}
-function select(p) {
-  if (client) stop();
-  current = p;
-  $('patients').innerHTML = patients.map((x) => `<button class="pcard ${x.id === p.id ? 'on' : ''}" data-id="${x.id}"><b>${esc(x.name)}</b><span>${x.age} · ${esc(x.city)}</span></button>`).join('');
-  document.querySelectorAll('.pcard').forEach((b) => b.onclick = () => select(patients.find((x) => x.id === b.dataset.id)));
-  $('who').innerHTML = `Attendant <b>${esc(p.attendant.name)}</b> · speaks ${LANG[p.attendant.language]} · ${esc(p.conditions.slice(0, 2).join(', '))}`;
-  $('convo').innerHTML = ''; $('result').innerHTML = '';
-  $('sample').title = SAMPLE_LINE[p.id] || '';
-}
+<footer><div class="wrap foot">
+  <span>CareVaani · Team VoxForge AI · Build with Google Gemini 2026 · Prototype with synthetic data</span>
+  <span><a href="/attendant">Attendant</a><a href="/nurse">Nurse</a><a href="/family">Family</a><a href="/demo">Demo wall</a><a href="https://github.com/sodham/carevaani" target="_blank" rel="noopener">GitHub</a></span>
+</div></footer>
 
-function bubble(kind, text) {
-  const last = kind === 'me' ? lastHeard : lastSaid;
-  if (last && last.isConnected && $('convo').lastElementChild === last) { last.querySelector('.t').textContent += text; return; }
-  const d = document.createElement('div');
-  d.className = `bubble ${kind}`;
-  d.innerHTML = `<span class="who-l">${kind === 'me' ? esc(current.attendant.name) : 'CareVaani'}</span><span class="t"></span>`;
-  d.querySelector('.t').textContent = text;
-  $('convo').appendChild(d);
-  if (kind === 'me') lastHeard = d; else lastSaid = d;
-  d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-}
-
-function setMic(state, sub) {
-  const m = $('mic');
-  m.classList.toggle('live', state === 'listening');
-  m.classList.toggle('speaking', state === 'speaking');
-  $('micLabel').textContent = { idle: 'Tap and speak', connecting: 'Connecting…', listening: 'Listening… tap to finish', speaking: 'CareVaani is speaking', working: 'Checking the care plan…', done: 'Report saved ✓' }[state];
-  if (sub !== undefined) $('micSub').innerHTML = sub;
-}
-
-function onEvent(m) {
-  if (m.type === 'heard') bubble('me', m.text);
-  else if (m.type === 'said') bubble('ai', m.text);
-  else if (m.type === 'mic_level') $('ring').style.transform = `scale(${1 + Math.min(m.level * 1.8, .35)})`;
-  else if (m.type === 'speaking') setMic(m.on ? 'speaking' : gotResult ? 'done' : (client?.note ? 'working' : 'listening'));
-  else if (m.type === 'tool_call') { setMic('working', '<span class="thinking"><i></i><i></i><i></i></span> Saving visit · checking care plan · alerting nurse'); }
-  else if (m.type === 'visit_result') renderResult(m.result);
-  else if (m.type === 'error') { if (gotResult) finishQuietly(); else { setMic('idle', `<span style="color:var(--red)">${esc(m.message)}</span>`); stop(); } }
-  else if (m.type === 'closed') { if (gotResult) finishQuietly(); else { setMic('idle'); client = null; } }
-}
-
-// The visit is already saved; if the voice session drops while replying, show the full written reply instead of an error.
-function finishQuietly() {
-  const reply = lastResult?.attendant_reply;
-  const shown = lastSaid?.querySelector('.t')?.textContent || '';
-  if (reply && shown.length < reply.length * 0.6) { if (lastSaid) lastSaid.querySelector('.t').textContent = reply; else bubble('ai', reply); }
-  const c = client; client = null;
-  if (c) {   // drop the socket but let any reply audio already queued finish playing
-    c.closed = true; try { c.ws?.close(); } catch {} c.cleanup();
-    const left = c.playCtx ? Math.max(0, c.nextTime - c.playCtx.currentTime) : 0;
-    setTimeout(() => c.playCtx?.close().catch(() => {}), left * 1000 + 500);
-  }
-  if (!c?.speaking) setMic('done', 'Done. Tap the mic to report another visit.');
-}
-
-function renderResult(r) {
-  gotResult = true; lastResult = r;
-  const rec = r.visit.record, fam = r.family_message;
-  const meds = (rec.medications || []).map((m) => `<span class="${esc(m.status)}">${m.status === 'given' ? '✓' : '✗'} ${esc(m.name)} (${esc(m.status)})</span>`).join('');
-  $('result').innerHTML = `<div class="card result">
-    <h3>Visit saved <span class="badge ${r.status}">${r.status}</span></h3>
-    <div>${vitalsChips(rec.vitals)}</div>
-    ${meds ? `<div class="kv meds"><b>Medicines</b>${meds}</div>` : ''}
-    ${rec.meals_and_fluids ? `<div class="kv"><b>Food</b>${esc(rec.meals_and_fluids)}</div>` : ''}
-    ${(rec.incidents || []).length ? `<div class="kv"><b>Incidents</b>${esc(rec.incidents.join('; '))}</div>` : ''}
-    ${flagList(r.flags)}
-    ${r.alert ? `<div class="notice alert">🔔 <div><b>${esc(current.nurse)} alerted</b> · ${r.flags.filter((f) => f.severity === 'red').length} red flag(s). The nurse will call you.</div></div>` : ''}
-    ${fam.state === 'held_for_nurse' ? `<div class="notice held">⏸ Family update to ${esc(fam.to)} is waiting for nurse approval.</div>`
-      : `<div class="notice ok">✓ Update sent to ${esc(fam.to)} on ${esc(fam.channel)} in ${LANG[fam.language] || fam.language}.</div>`}
-    <div class="small muted" style="margin-top:8px">${esc(r.model)} · ${r.seconds}s · rules + Gemini care-plan agent</div>
-  </div>`;
-  $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setMic('done', 'Done. Tap the mic to report another visit.');
-}
-
-async function start(note) {
-  $('convo').innerHTML = ''; $('result').innerHTML = ''; lastHeard = lastSaid = null; gotResult = false;
-  setMic('connecting', '');
-  client = new LiveClient({ mode: 'attendant', patientId: current.id, note, on: onEvent });
-  try {
-    await client.connect();
-    if (note) { setMic('listening', SAMPLE_LINE[current.id]); await client.streamSample(`/samples/${current.id}.pcm`, `/samples/${current.id}.mp3`); setMic('working', 'Voice note sent'); }
-    else { await client.startMic(); setMic('listening', `Speak in ${LANG[current.attendant.language]} or any language`); }
-  } catch (e) { setMic('idle', `<span style="color:var(--red)">${esc(e.message)}</span>`); stop(); }
-}
-function stop() { client?.close(); client = null; setMic('idle'); }
-
-$('mic').onclick = () => (client && !gotResult ? stop() : (stop(), start(false)));
-$('sample').onclick = () => { if (client) stop(); start(true); };
-$('typedBtn').onclick = async () => {
-  const text = $('typed').value.trim(); if (!text) return;
-  $('typedBtn').disabled = true; setMic('working', '<span class="thinking"><i></i><i></i><i></i></span> Understanding report…');
-  try {
-    const r = await (await fetch('/api/visit/text', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patient_id: current.id, text }) })).json();
-    if (r.detail) throw new Error(r.detail);
-    renderResult(r); bubble('ai', r.attendant_reply + (r.follow_up_question ? ' ' + r.follow_up_question : ''));
-  } catch (e) { setMic('idle', `<span style="color:var(--red)">${esc(e.message)}</span>`); }
-  $('typedBtn').disabled = false; setMic('idle');
-};
-init();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+<script>
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+  fetch('/api/health').then((r) => r.json()).then((h) => {
+    document.getElementById('dot').classList.toggle('on', !!h.ok);
+    document.getElementById('status').textContent = h.ok ? `Live · ${h.live_model} · Gemini ADK agents` : 'Demo server unavailable';
+  }).catch(() => { document.getElementById('status').textContent = 'Demo server unavailable'; });
+  document.getElementById('reset').onclick = async (e) => {
+    e.target.disabled = true;
+    try { const r = await fetch('/api/reset', { method: 'POST' }); document.getElementById('resetMsg').textContent = r.ok ? 'Demo data restored ✓' : 'Could not reset'; }
+    catch { document.getElementById('resetMsg').textContent = 'Could not reset'; }
+    e.target.disabled = false;
+  };
 </script>
 </body>
 </html>

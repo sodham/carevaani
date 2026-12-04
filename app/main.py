@@ -162,7 +162,7 @@ def agent_card():
 if A2A_APP is not None:
     app.mount("/a2a", A2A_APP)
 
-for name in ("nurse", "family", "demo"):
+for name in ("attendant", "nurse", "family", "demo"):
     def _page(name=name):
         return FileResponse(WEB / f"{name}.html")
     app.add_api_route(f"/{name}", _page, methods=["GET"], include_in_schema=False)

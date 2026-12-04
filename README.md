@@ -20,7 +20,10 @@ about a red flag is held until the nurse approves it.
 
 ## What you can try
 
-1. **Attendant app** (`/`): pick a patient, tap the mic and speak, or press **▶ Play a sample voice note** (a simulated
+Start at the **home page** (`/`): what CareVaani does, a 60-second guided tour, links to every screen, the demo video
+and a **Reset demo data** button (all visitors share one in-memory demo).
+
+1. **Attendant app** (`/attendant`): pick a patient, tap the mic and speak, or press **▶ Play a sample voice note** (a simulated
    attendant speaking Telugu/Hindi/Tamil). CareVaani answers by voice in the same language and shows the structured record,
    the flags and whether the nurse was alerted.
 2. **Nurse console** (`/nurse`): live alert queue with evidence and suggested actions. **Approve & send family update**
