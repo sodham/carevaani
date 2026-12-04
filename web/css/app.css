@@ -85,6 +85,9 @@ button{font:inherit;cursor:pointer}
 .mini-mic.live{background:var(--red)} .mini-mic.speaking{background:var(--saffron)} .mini-mic svg{width:20px;height:20px}
 .answer{margin-top:10px;font-size:14px;white-space:pre-wrap;min-height:20px}
 .answer .q{color:var(--muted);font-size:13px;margin-top:8px}
+.answer .md-p,.answer .md-li{white-space:normal;margin:3px 0}
+.answer .md-li{padding-left:14px;position:relative}
+.answer .md-li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--teal-2)}
 .tl{width:100%;border-collapse:collapse;font-size:13px}
 .tl td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
 .sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}

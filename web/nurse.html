@@ -105,6 +105,15 @@ function renderTimeline() {
   }).join('');
 }
 
+// minimal, escaped markdown: **bold**, `code`, bullet / numbered lines
+function md(s) {
+  return String(s || '').trim().split('\n').filter((l) => l.trim()).map((l) => {
+    let h = esc(l.trim()).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '$1');
+    const li = h.match(/^(?:[*-]|\d+\.)\s+(.*)$/);
+    return li ? `<div class="md-li">${li[1]}</div>` : `<div class="md-p">${h}</div>`;
+  }).join('');
+}
+
 // typed question -> ADK nurse agent
 $('askBtn').onclick = async () => {
   const q = $('q').value.trim(); if (!q) return;
@@ -112,7 +121,7 @@ $('askBtn').onclick = async () => {
   $('answer').innerHTML = `<div class="q">You: ${esc(q)}</div><div><span class="thinking"><i></i><i></i><i></i></span></div>`;
   try {
     const r = await (await fetch('/api/nurse/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q }) })).json();
-    $('answer').innerHTML = `<div class="q">You: ${esc(q)}</div><div>${esc(r.answer || r.detail)}</div><div class="small muted" style="margin-top:6px">ADK agent · ${esc(r.model || '')}</div>`;
+    $('answer').innerHTML = `<div class="q">You: ${esc(q)}</div><div>${md(r.answer || r.detail)}</div><div class="small muted" style="margin-top:6px">ADK agent · ${esc(r.model || '')}</div>`;
   } catch (e) { $('answer').textContent = e.message; }
   $('askBtn').disabled = false; refresh();
 };
