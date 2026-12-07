@@ -1,0 +1,18 @@
+# Render Blueprint: free web service built from the Dockerfile.
+# One-click deploy: https://render.com/deploy?repo=https://github.com/sodham/carevaani
+# Render asks for GOOGLE_API_KEY (a Gemini API key from https://aistudio.google.com/apikey) during setup.
+services:
+  - type: web
+    name: carevaani
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GOOGLE_GENAI_USE_VERTEXAI
+        value: "FALSE"

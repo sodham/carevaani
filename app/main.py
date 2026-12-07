@@ -18,7 +18,8 @@ from . import agents, live, pipeline, store  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 WEB = Path(__file__).resolve().parent.parent / "web"
-PUBLIC_URL = os.getenv("PUBLIC_URL", "http://localhost:8765").rstrip("/")
+# Render sets RENDER_EXTERNAL_URL; locally fall back to the dev server.
+PUBLIC_URL = (os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or "http://localhost:8765").rstrip("/")
 
 
 def _build_a2a():

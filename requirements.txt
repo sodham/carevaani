@@ -1,6 +1,9 @@
-google-adk[a2a]>=2.16
-google-genai>=3.7
-fastapi>=0.115
-uvicorn[standard]>=0.30
-python-multipart>=0.0.9
-python-dotenv>=1.0
+# Pinned to the versions the prototype was tested with.
+google-adk[a2a]==2.16.0
+google-genai==3.7.0
+a2a-sdk==1.4.0
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+websockets==15.0.1
+python-multipart==0.0.34
+python-dotenv==1.2.4
