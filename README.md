@@ -14,7 +14,7 @@ about a red flag is held until the nurse approves it.
 
 | | |
 |---|---|
-| **Live demo** | **https://analysts-felt-absorption-interested.trycloudflare.com** · demo wall at [`/demo`](https://analysts-felt-absorption-interested.trycloudflare.com/demo). The link in our submission (visit-another-alpha-bread.trycloudflare.com) went down on 5 Dec when its temporary tunnel was deleted; this is the same app. A permanent Render link replaces it shortly. |
+| **Live demo** | **https://carevaani-live.onrender.com** (hosted on Render, always on) · demo wall at [`/demo`](https://carevaani-live.onrender.com/demo). The link in our submission (visit-another-alpha-bread.trycloudflare.com) was a temporary tunnel from a laptop and went down on 5 Dec; this is the same app. |
 | **Demo video** | [CareVaani demo (2 min, Google Drive)](https://drive.google.com/file/d/1__9Z4nVaC_TdYNq_2KPbyGhHtBwfA0xV/view?usp=sharing) |
 | **Data** | 100% synthetic patients, families and staff |
 
@@ -92,6 +92,12 @@ Environment: `LIVE_MODEL` (default `gemini-4-live`), `TEXT_MODELS` (fallback cha
 PROJECT=your-project REGION=asia-south1 ./deploy/cloud_run.sh
 ```
 The script stores the Gemini key in **Secret Manager**, deploys from source with WebSocket-friendly settings, and prints the URL.
+
+## Deploy to Render (free; this is what the live demo runs on)
+
+Open `https://render.com/deploy?repo=https://github.com/sodham/carevaani` and paste a Gemini API key when asked.
+`render.yaml` builds the same Dockerfile in Render's US region (the Gemini API refused calls from its Singapore region).
+The app pings its own public URL every 10 minutes (`KEEPALIVE_URL`, defaults to Render's `RENDER_EXTERNAL_URL`) so the free instance doesn't sleep.
 
 ## Repo map
 

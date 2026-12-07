@@ -55,13 +55,36 @@ A2A_APP, A2A_CARD = _build_a2a()
 from contextlib import asynccontextmanager  # noqa: E402
 
 
+KEEPALIVE_URL = os.getenv("KEEPALIVE_URL") or os.getenv("RENDER_EXTERNAL_URL")
+
+
+async def _keepalive():
+    """Render's free plan sleeps after 15 min without inbound traffic. Ping our own public URL every 10 min
+    (it goes out and back in through Render's proxy, so it counts as traffic). /api/health makes no Gemini calls."""
+    import asyncio
+    import urllib.request
+    url = KEEPALIVE_URL.rstrip("/") + "/api/health"
+    while True:
+        await asyncio.sleep(600)
+        try:
+            await asyncio.to_thread(lambda: urllib.request.urlopen(url, timeout=30).read())
+        except Exception as e:  # never let the pinger take the app down
+            logging.getLogger("keepalive").warning("ping failed: %s", e)
+
+
 @asynccontextmanager
 async def lifespan(_app):
-    if A2A_APP is not None:
-        async with A2A_APP.router.lifespan_context(A2A_APP):
+    import asyncio
+    pinger = asyncio.create_task(_keepalive()) if KEEPALIVE_URL else None
+    try:
+        if A2A_APP is not None:
+            async with A2A_APP.router.lifespan_context(A2A_APP):
+                yield
+        else:
             yield
-    else:
-        yield
+    finally:
+        if pinger:
+            pinger.cancel()
 
 
 app = FastAPI(title="CareVaani", version="1.0", lifespan=lifespan)
