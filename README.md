@@ -14,7 +14,7 @@ about a red flag is held until the nurse approves it.
 
 | | |
 |---|---|
-| **Live demo** | https://visit-another-alpha-bread.trycloudflare.com (temporary tunnel during judging) · demo wall at [`/demo`](https://visit-another-alpha-bread.trycloudflare.com/demo) |
+| **Live demo** | **https://analysts-felt-absorption-interested.trycloudflare.com** · demo wall at [`/demo`](https://analysts-felt-absorption-interested.trycloudflare.com/demo). The link in our submission (visit-another-alpha-bread.trycloudflare.com) went down on 5 Dec when its temporary tunnel was deleted; this is the same app. A permanent Render link replaces it shortly. |
 | **Demo video** | [CareVaani demo (2 min, Google Drive)](https://drive.google.com/file/d/1__9Z4nVaC_TdYNq_2KPbyGhHtBwfA0xV/view?usp=sharing) |
 | **Data** | 100% synthetic patients, families and staff |
 
