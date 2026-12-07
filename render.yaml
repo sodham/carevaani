@@ -3,14 +3,22 @@
 # Render asks for GOOGLE_API_KEY (a Gemini API key from https://aistudio.google.com/apikey) during setup.
 services:
   - type: web
-    name: carevaani
+    name: carevaani-live
     runtime: docker
     plan: free
-    region: singapore
+    # US region: the Gemini API refused calls from Render's Singapore region ("User location is not supported").
+    region: virginia
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     autoDeploy: true
+    buildFilter:
+      paths:
+        - app/**
+        - carevaani_agent/**
+        - web/**
+        - requirements.txt
+        - Dockerfile
     envVars:
       - key: GOOGLE_API_KEY
         sync: false
